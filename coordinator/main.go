@@ -135,7 +135,7 @@ func (hash *ConsitentHash) redirectHandler(w http.ResponseWriter, r *http.Reques
 
 	// fmt.Printf("target route: %s\n", r.URL.RequestURI())
 	// fmt.Printf("target url: %s\n", targetUrl)
-	// http.Redirect(w, r, targetUrl, http.StatusTemporaryRedirect) // 302 temporary redirect
+	http.Redirect(w, r, targetUrl, http.StatusTemporaryRedirect) // 302 temporary redirect
 	return
 }
 

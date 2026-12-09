@@ -170,11 +170,11 @@ func main() {
 
 	// 2. Register the handler function for the root URL path ("/")
 	mux.HandleFunc("/", helloHandler)
-	mux.HandleFunc("/home", homeHandler)
-	mux.HandleFunc("/checkhealth", checkHealth)
-	mux.HandleFunc("/createUserKey", createNewKey)
-	mux.HandleFunc("/updateUserKey", updateUserKey)
-	mux.HandleFunc("/getUserKey", getUserPassword)
+	mux.HandleFunc("/v1/kv/home", homeHandler)
+	mux.HandleFunc("/v1/kv/checkhealth", checkHealth)
+	mux.HandleFunc("/v1/kv/createUserKey", createNewKey)
+	mux.HandleFunc("/v1/kv/updateUserKey", updateUserKey)
+	mux.HandleFunc("/v1/kv/getUserKey", getUserPassword)
 
 	// 3. Start the server on port 8080
 	fmt.Printf("Server starting on http://localhost%s\n", PORT)
