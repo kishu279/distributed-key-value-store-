@@ -115,10 +115,27 @@ func (hash ConsitentHash) CalculateRoute(requestId *string) string {
 }
 
 func (hash *ConsitentHash) redirectHandler(w http.ResponseWriter, r *http.Request) {
-	targetUrl := hash.CalculateRoute(&r.Host) + r.URL.RequestURI()
+	// 1. Get the exact incoming path (e.g., "/users/42/files/docs/resume.pdf")
+	// rawPath := r.URL.Path
+
+	// 2. Get specific path parameter details
+	// userID := r.PathValue("id")       // "42"
+	filePath := r.PathValue("KvId") // "docs/resume.pdf"
+
+	// 3. Get the matched route pattern (Go 1.23+)
+	// matchedPattern := r.Pattern       // "GET /users/{id}/files/{file...}"
+
+	// 4. Get query parameters if needed (e.g., ?download=true)
+	// download := r.URL.Query().Get("download")
+
+	// There is a  verdict we need to inspect the key in the url and then update the routing
+	targetUrl := hash.CalculateRoute(&filePath) + r.URL.RequestURI()
+
+	fmt.Printf("Target URL is changed according to the key entered %s", targetUrl)
+
 	// fmt.Printf("target route: %s\n", r.URL.RequestURI())
 	// fmt.Printf("target url: %s\n", targetUrl)
-	http.Redirect(w, r, targetUrl, http.StatusTemporaryRedirect) // 302 temporary redirect
+	// http.Redirect(w, r, targetUrl, http.StatusTemporaryRedirect) // 302 temporary redirect
 	return
 }
 
@@ -146,7 +163,10 @@ func main() {
 	// 	log.Fatal(http.ListenAndServe(":3000", proxy))
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", consistentHashing.redirectHandler)
+	// mux.HandleFunc("/", consistentHashing.redirectHandler)
+	mux.HandleFunc("POST /v1/kv/createUserKey/{KvId...}", consistentHashing.redirectHandler)
+	mux.HandleFunc("GET /v1/kv/getUserKey/{KvId...}", consistentHashing.redirectHandler)
+	mux.HandleFunc("PUT /v1/kv/updateUserKey/{KvId...}", consistentHashing.redirectHandler)
 
 	log.Println("Listening on :3000...")
 	if err := http.ListenAndServe(":3000", mux); err != nil {
