@@ -6,7 +6,6 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"errors"
 
 	"sync"
 
@@ -20,7 +19,7 @@ type Store struct {
 	data map[string][]byte
 }
 
-// setter and getter functions 
+// setter and getter functions
 func (s* Store) setter(KvId *string, data *UserRequest) (bool, error) {
 	s.mu.Lock();
 	defer s.mu.Unlock();
@@ -37,7 +36,7 @@ func (s* Store) setter(KvId *string, data *UserRequest) (bool, error) {
 	}
 
 	s.data[*KvId] = byteData; // succefull data insertion
-	
+
 	return true, nil;
 }
 
@@ -51,7 +50,7 @@ func (s *Store) getter(KvId *string) (UserRequest, error) {
 	}
 
 	byteData := s.data[*KvId];
-	
+
 	userRequest, error := deserialize(byteData);
 	if error != nil {
 		// throw error
@@ -74,10 +73,10 @@ func serialize(data *UserRequest) ([]byte, error){
     jsonData, err := json.Marshal(data)
     if err != nil {
         log.Fatal(err)
-        return nil, fmt.Errorf("failed to read json data %w", err) 
+        return nil, fmt.Errorf("failed to read json data %w", err)
     }
 
-   return jsonData, nil; 
+   return jsonData, nil;
 }
 
 func deserialize(data []byte) (UserRequest, error) {
@@ -137,11 +136,14 @@ func checkHealth(w http.ResponseWriter, r *http.Request) {
 	fmt.Println(v)
 }
 
-func createNewKey(w http.ResponseWriter, r *http.Request) {
+func (s *Store) createNewKey(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+
+	KvId := r.PathValue("KvId") // "docs/resume.pdf"
+
 
 	// Always close the request body when done
 	defer r.Body.Close()
@@ -164,83 +166,98 @@ func createNewKey(w http.ResponseWriter, r *http.Request) {
 	fmt.Println(user.key)
 	fmt.Println(user.value)
 
+	result, error :=  s.setter(&KvId, &user);
+	if error != nil {
+		// throw error
+		fmt.Fprintln(w, "Error while processing data %w", error)
+	}
+
+	// successfull response
+	fmt.Fprintln(w, "Key is stored successfully %s", result)
+
+
 	// check user key is alread present
 // 	if CheckKeyPresent(&user.Email) {
 // 		fmt.Fprintln(w, "Key is already present")
 // 		return
 // 	}
-// 
+//
 // 	// set key
 // 	SetCache(user.Email, user.Password)
-// 
+//
 // 	fmt.Fprintln(w, "Key is Stored Sucessfully")
-
-	
 }
 
-func updateUserKey(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPut {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
+// func updateUserKey(w http.ResponseWriter, r *http.Request) {
+// 	if r.Method != http.MethodPut {
+// 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+// 		return
+// 	}
+// 
+// 	// Always close the request body when done
+// 	defer r.Body.Close()
+// 
+// 	var user UserRequest
+// 
+// 	err := json.NewDecoder(r.Body).Decode(&user)
+// 	if err != nil {
+// 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+// 		return
+// 	}
+// 
+// 	// check user key is alread present
+// 	if !CheckKeyPresent(&user.Email) {
+// 		fmt.Fprintln(w, "Key is not present first create")
+// 		return
+// 	}
+// 
+// 	SetCache(user.Email, user.Password)
+// 
+// 	fmt.Fprintln(w, "User keys updated")
+// }
 
-	// Always close the request body when done
-	defer r.Body.Close()
+// func getUserPassword(w http.ResponseWriter, r *http.Request) {
+// 	if r.Method != http.MethodGet {
+// 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+// 		return
+// 	}
+// 
+// 	// Always close the request body when done
+// 	defer r.Body.Close()
+// 
+// 	// var user UserRequest
+// 
+// 	// err := json.NewDecoder(r.Body).Decode(&user)
+// 	// if err != nil {
+// 	// 	http.Error(w, "Invalid JSON", http.StatusBadRequest)
+// 	// 	return
+// 	// }
+// 
+// 	email := r.URL.Query().Get("EMAIL")
+// 
+// 	// check user key is alread present
+// 	if !CheckKeyPresent(&email) {
+// 		fmt.Fprintln(w, "Key is not present first create")
+// 		return
+// 	}
+// 
+// 	var password int = GetCache(email)
+// 
+// 	fmt.Printf("Password : %d", password)
+// 
+// 	fmt.Fprintf(w, "User Password is :%d", password)
+// }
 
-	var user UserRequest
-
-	err := json.NewDecoder(r.Body).Decode(&user)
-	if err != nil {
-		http.Error(w, "Invalid JSON", http.StatusBadRequest)
-		return
-	}
-
-	// check user key is alread present
-	if !CheckKeyPresent(&user.Email) {
-		fmt.Fprintln(w, "Key is not present first create")
-		return
-	}
-
-	SetCache(user.Email, user.Password)
-
-	fmt.Fprintln(w, "User keys updated")
-}
-
-func getUserPassword(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-
-	// Always close the request body when done
-	defer r.Body.Close()
-
-	// var user UserRequest
-
-	// err := json.NewDecoder(r.Body).Decode(&user)
-	// if err != nil {
-	// 	http.Error(w, "Invalid JSON", http.StatusBadRequest)
-	// 	return
-	// }
-
-	email := r.URL.Query().Get("EMAIL")
-
-	// check user key is alread present
-	if !CheckKeyPresent(&email) {
-		fmt.Fprintln(w, "Key is not present first create")
-		return
-	}
-
-	var password int = GetCache(email)
-
-	fmt.Printf("Password : %d", password)
-
-	fmt.Fprintf(w, "User Password is :%d", password)
+// initialization
+func NewStore() *Store {
+    return &Store{
+        data: make(map[string][]byte),
+    }
 }
 
 func main() {
-	var store Store;
-	
+	var store Store = *NewStore();
+
 	if len(os.Args) < 2 {
 		fmt.Println("Usage: go run main.go :PORT")
 		return
@@ -255,9 +272,9 @@ func main() {
 	mux.HandleFunc("/", helloHandler)
 	mux.HandleFunc("/v1/kv/home", homeHandler)
 	mux.HandleFunc("/v1/kv/checkhealth", checkHealth)
-	mux.HandleFunc("/v1/kv/createUserKey", createNewKey)
-	mux.HandleFunc("/v1/kv/updateUserKey", updateUserKey)
-	mux.HandleFunc("/v1/kv/getUserKey", getUserPassword)
+	mux.HandleFunc("/v1/kv/createUserKey/{KvId...}", store.createNewKey)
+	// mux.HandleFunc("/v1/kv/updateUserKey/{KvId...}", updateUserKey)
+	// mux.HandleFunc("/v1/kv/getUserKey/{KvId...}", getUserPassword)
 
 	// 3. Start the server on port 8080
 	fmt.Printf("Server starting on http://localhost%s\n", PORT)
