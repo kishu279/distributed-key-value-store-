@@ -9,11 +9,31 @@ import (
 	"maps"
 	"net/http"
 	"slices"
+
 	// "log"
 	// "net/http"
 	// "net/http/httputil"
 	// "net/url"
+	"sync"
 )
+
+type SafeCounter struct {
+	mu    sync.Mutex
+	count int
+}
+
+func SafeCounterInitializer(num int) *SafeCounter {
+	return &SafeCounter{
+		count: num,
+	}
+}
+
+func (s *SafeCounter) increment() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.count += 1
+}
 
 // defining the struct
 type ConsitentHash struct {
