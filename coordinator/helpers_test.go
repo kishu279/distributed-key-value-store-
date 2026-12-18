@@ -36,8 +36,13 @@ func TestConcurrentIncrement(t *testing.T) {
 
 				c.increment()
 
-				var targetUrl = consistentHashing.CalculateRoute(&kvId)
-				fmt.Println("KvId", kvId, " Target Url: ", targetUrl)
+				response, error := consistentHashing.CalculateRoute(&kvId)
+			
+				if error != nil {
+					fmt.Println("Error: ", error.Error())
+				}
+
+				fmt.Println("KvId", kvId, " Target Url: ", response)
 			}
 		}()
 	}

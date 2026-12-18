@@ -66,13 +66,14 @@ func (hash *ConsitentHash) ConfiguringHashingServers(servers map[string]string) 
 }
 
 // calculate the each requst hash and get node id
-func (hash ConsitentHash) CalculateRoute(requestId *string) string {
+func (hash *ConsitentHash) CalculateRoute(requestId *string) (string, error) {
 	nodeId, err := hash.getNode(requestId)
 	if err != nil {
 		fmt.Printf("Error %s\n", err)
+		return "", err
 	}
 
-	return hash.getIpFromNodeId(&nodeId)
+	return hash.getIpFromNodeId(&nodeId), nil
 }
 
 // functions
@@ -136,13 +137,21 @@ func (hash *ConsitentHash) redirectHandler(w http.ResponseWriter, r *http.Reques
 	// download := r.URL.Query().Get("download")
 
 	// There is a  verdict we need to inspect the key in the url and then update the routing
-	targetUrl := hash.CalculateRoute(&filePath) + r.URL.RequestURI()
 
-	fmt.Printf("Target URL is changed according to the key entered %s", targetUrl)
+	response, error := hash.CalculateRoute(&filePath)
+
+	if error != nil {
+		http.Error(w, error.Error(), http.StatusBadRequest)
+		return
+	}
+
+	targetUrl := response + r.URL.RequestURI()
+
+	fmt.Printf("Target URL is changed according to the key entered %s\n", targetUrl)
 
 	// fmt.Printf("target route: %s\n", r.URL.RequestURI())
 	// fmt.Printf("target url: %s\n", targetUrl)
-	http.Redirect(w, r, targetUrl, http.StatusTemporaryRedirect) // 302 temporary redirect
+	http.Redirect(w, r, targetUrl, http.StatusTemporaryRedirect) // 307 temporary redirect
 	return
 }
 
