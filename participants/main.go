@@ -15,8 +15,9 @@ import (
 var Cache = make(map[string]int)
 
 type Store struct {
-	mu   sync.Mutex
-	data map[string][]byte
+	mu    sync.Mutex
+	data  map[string][]byte
+	count int
 }
 
 // setter and getter functions
@@ -30,9 +31,10 @@ func (s *Store) setter(KvId *string, data *UserRequest) (bool, error) {
 		return false, error
 	}
 
-	fmt.Printf("%s %s\n", data.Key, data.Value)
+	// fmt.Printf("%s %s\n", data.Key, data.Value)
 
 	s.data[*KvId] = byteData // succefull data insertion
+	s.count += 1
 
 	return true, nil
 }
@@ -55,6 +57,13 @@ func (s *Store) getter(KvId *string) (UserRequest, error) {
 	}
 
 	return userRequest, nil
+}
+
+func (s *Store) getCount() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.count
 }
 
 func (s *Store) CheckKvIdPresent(key *string) bool {
@@ -249,7 +258,8 @@ func (s *Store) getUserPassword(w http.ResponseWriter, r *http.Request) {
 // initialization
 func NewStore() *Store {
 	return &Store{
-		data: make(map[string][]byte),
+		data:  make(map[string][]byte),
+		count: 0,
 	}
 }
 

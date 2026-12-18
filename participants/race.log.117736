@@ -1,0 +1,30 @@
+==================
+WARNING: DATA RACE
+Write at 0x00c0000161f0 by goroutine 62:
+  distributed-keyvalue-store/participants.(*Store).setter()
+      /home/k1shu/Desktop/codes/keyvalue-store-distributed/participants/main.go:37 +0x1c4
+  distributed-keyvalue-store/participants.TestConcurrentIncrement.func1()
+      /home/k1shu/Desktop/codes/keyvalue-store-distributed/participants/participants_test.go:32 +0xec
+
+Previous read at 0x00c0000161f0 by goroutine 10:
+  distributed-keyvalue-store/participants.(*Store).getCount()
+      /home/k1shu/Desktop/codes/keyvalue-store-distributed/participants/main.go:63 +0x104
+  distributed-keyvalue-store/participants.TestConcurrentIncrement.func1()
+      /home/k1shu/Desktop/codes/keyvalue-store-distributed/participants/participants_test.go:34 +0x111
+
+Goroutine 62 (running) created at:
+  distributed-keyvalue-store/participants.TestConcurrentIncrement()
+      /home/k1shu/Desktop/codes/keyvalue-store-distributed/participants/participants_test.go:21 +0x1a7
+  testing.tRunner()
+      /usr/lib/go/src/testing/testing.go:2195 +0x21c
+  testing.(*T).Run.gowrap1()
+      /usr/lib/go/src/testing/testing.go:2260 +0x38
+
+Goroutine 10 (running) created at:
+  distributed-keyvalue-store/participants.TestConcurrentIncrement()
+      /home/k1shu/Desktop/codes/keyvalue-store-distributed/participants/participants_test.go:21 +0x1a7
+  testing.tRunner()
+      /usr/lib/go/src/testing/testing.go:2195 +0x21c
+  testing.(*T).Run.gowrap1()
+      /usr/lib/go/src/testing/testing.go:2260 +0x38
+==================
