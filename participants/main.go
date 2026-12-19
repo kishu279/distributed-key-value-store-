@@ -12,12 +12,9 @@ import (
 	"github.com/shirou/gopsutil/v4/mem"
 )
 
-var Cache = make(map[string]int)
-
 type Store struct {
 	mu    sync.Mutex
 	data  map[string][]byte
-	count int
 }
 
 // setter and getter functions
@@ -34,7 +31,6 @@ func (s *Store) setter(KvId *string, data *UserRequest) (bool, error) {
 	// fmt.Printf("%s %s\n", data.Key, data.Value)
 
 	s.data[*KvId] = byteData // succefull data insertion
-	s.count += 1
 
 	return true, nil
 }
@@ -57,13 +53,6 @@ func (s *Store) getter(KvId *string) (UserRequest, error) {
 	}
 
 	return userRequest, nil
-}
-
-func (s *Store) getCount() int {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	return s.count
 }
 
 func (s *Store) CheckKvIdPresent(key *string) bool {
@@ -95,22 +84,6 @@ func deserialize(data []byte) (UserRequest, error) {
 	fmt.Printf("%+v\n", u)
 
 	return u, nil
-}
-
-func SetCache(key string, value int) {
-	Cache[key] = value
-}
-
-func GetCache(key string) int {
-	return Cache[key]
-}
-
-func CheckKeyPresent(key *string) bool {
-	if _, ok := Cache[*key]; ok {
-		return true
-	} else {
-		return false
-	}
 }
 
 /**
@@ -259,7 +232,6 @@ func (s *Store) getUserPassword(w http.ResponseWriter, r *http.Request) {
 func NewStore() *Store {
 	return &Store{
 		data:  make(map[string][]byte),
-		count: 0,
 	}
 }
 

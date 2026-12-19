@@ -31,7 +31,7 @@ func TestConcurrentIncrement(t *testing.T) {
 
 				store.setter(&kvId, &userRequest)
 
-				fmt.Printf("Count :%d, KVID: %s\n", store.getCount(), kvId)
+				fmt.Printf("Count: %d, KVID: %s\n",nextID.Load(), kvId)
 			}
 
 		}()
@@ -44,7 +44,7 @@ func TestConcurrentIncrement(t *testing.T) {
 	want := workers * incrementsPerWorker
 
 	// fmt.Printf("Total count: %d", store.count)
-	if got := store.getCount(); want != got {
+	if got := len(store.data); want != got {
 		t.Errorf("got %d, want %d", got, want)
 	}
 
